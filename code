@@ -1,4 +1,4 @@
--- KHASTIFY // WINGS FIGHT — TARGETING DIAGNOSTIC V3
+-- KHASTIFY // WINGS FIGHT — TARGETING DIAGNOSTIC V4
 -- Read-only. Automatically records combat HUD GUI changes for 60 seconds.
 local Players = game:GetService('Players')
 local player = Players.LocalPlayer
@@ -11,16 +11,25 @@ ui.ResetOnSpawn = false
 ui.DisplayOrder = 9999
 ui.Parent = pg
 local function make(class, props, parent)
-    local o = Instance.new(class)
-    for k,v in pairs(props) do o[k]=v end
-    o.Parent=parent
+    local ok, o = pcall(Instance.new, class)
+    if not ok then
+        warn('[KHASTIFY V4] Instance.new failed for '..tostring(class)..': '..tostring(o))
+        return nil
+    end
+    for k, v in pairs(props) do
+        local success, err = pcall(function() o[k] = v end)
+        if not success then
+            warn('[KHASTIFY V4] '..class..'.'..tostring(k)..' failed: '..tostring(err))
+        end
+    end
+    o.Parent = parent
     return o
 end
 local purple=Color3.fromRGB(156,95,255)
 local panel=make('Frame',{Size=UDim2.fromOffset(540,390),Position=UDim2.new(.5,-270,.5,-195),BackgroundColor3=Color3.fromRGB(15,13,25),BorderSizePixel=0,Active=true,Draggable=true},ui)
 make('UICorner',{CornerRadius=UDim.new(0,12)},panel)
 make('UIStroke',{Color=purple,Thickness=1.5},panel)
-make('TextLabel',{Position=UDim2.fromOffset(14,8),Size=UDim2.new(1,-70,0,32),BackgroundTransparency=1,Text='KHASTIFY // WINGS FIGHT | DIAGNOSTIC V3',TextColor3=purple,Font=Enum.Font.GothamBold,TextSize=15,TextXAlignment=Enum.TextXAlignment.Left},panel)
+make('TextLabel',{Position=UDim2.fromOffset(14,8),Size=UDim2.new(1,-70,0,32),BackgroundTransparency=1,Text='KHASTIFY // WINGS FIGHT | DIAGNOSTIC V4',TextColor3=purple,Font=Enum.Font.GothamBold,TextSize=15,TextXAlignment=Enum.TextXAlignment.Left},panel)
 local status=make('TextLabel',{Position=UDim2.fromOffset(14,44),Size=UDim2.new(1,-28,0,40),BackgroundTransparency=1,Text='Recording starts automatically. Enter combat and fly for 60 seconds.',TextColor3=Color3.fromRGB(220,220,235),TextWrapped=true,Font=Enum.Font.Code,TextSize=13,TextXAlignment=Enum.TextXAlignment.Left},panel)
 local report=make('TextBox',{Position=UDim2.fromOffset(14,89),Size=UDim2.new(1,-28,1,-146),BackgroundColor3=Color3.fromRGB(27,24,40),TextColor3=Color3.fromRGB(238,238,245),Font=Enum.Font.Code,TextSize=12,TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Top,TextWrapped=false,MultiLine=true,TextEditable=false,ClearTextOnFocus=false,Text='Waiting for HUD data...'},panel)
 make('UICorner',{CornerRadius=UDim.new(0,6)},report)
@@ -33,7 +42,7 @@ local copy=button('COPY REPORT',14,125)
 local restart=button('RECORD AGAIN',149,135)
 local hide=button('HIDE PANEL',294,120)
 local close=make('TextButton',{Position=UDim2.new(1,-37,0,9),Size=UDim2.fromOffset(28,28),BackgroundColor3=Color3.fromRGB(53,34,69),Text='X',TextColor3=Color3.new(1,1,1),Font=Enum.Font.GothamBold,TextSize=14},panel)
-local mini=make('TextButton',{Position=UDim2.fromOffset(12,110),Size=UDim2.fromOffset(182,32),BackgroundColor3=Color3.fromRGB(32,25,50),Text='KHASTIFY V3 | OPEN',TextColor3=purple,Font=Enum.Font.GothamBold,TextSize=12,Visible=false},ui)
+local mini=make('TextButton',{Position=UDim2.fromOffset(12,110),Size=UDim2.fromOffset(182,32),BackgroundColor3=Color3.fromRGB(32,25,50),Text='KHASTIFY V4 | OPEN',TextColor3=purple,Font=Enum.Font.GothamBold,TextSize=12,Visible=false},ui)
 make('UICorner',{CornerRadius=UDim.new(0,7)},mini)
 local alive=true
 local running=false
@@ -70,7 +79,7 @@ local function build()
   end
  end
  table.sort(rows,function(a,b) if a.score==b.score then return a.move>b.move end return a.score>b.score end)
- local out={'KHASTIFY // WINGS FIGHT — TARGETING DIAGNOSTIC V3',
+ local out={'KHASTIFY // WINGS FIGHT — TARGETING DIAGNOSTIC V4',
  'Samples: '..samples..' | HUD objects observed: '..#rows,
  'Note: Only PlayerGui objects are inspected; 3D or Drawing-based indicators may not appear.',
  '--- COMBAT HUD CANDIDATES (TOP 40) ---'}
@@ -84,7 +93,7 @@ local function build()
  if #rows==0 then table.insert(out,'No combat HUD GuiObjects observed. Indicator may be 3D or rendered outside PlayerGui.') end
  lastReport=table.concat(out,'\n')
  report.Text=lastReport
- print('[KHASTIFY WINGS V3]\n'..lastReport)
+ print('[KHASTIFY WINGS V4]\n'..lastReport)
 end
 local function start()
  session+=1
@@ -115,7 +124,7 @@ local function start()
   if not alive or this~=session then return end
   running=false;build()
   status.Text='Recording complete! Open panel and click COPY REPORT.'
-  mini.Text='KHASTIFY V3 | REPORT READY'
+  mini.Text='KHASTIFY V4 | REPORT READY'
  end)
 end
 copy.MouseButton1Click:Connect(function()
